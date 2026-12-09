@@ -1,24 +1,31 @@
-LEFT = {
-      "picture_col": 1, 
-      "product_col": 5, 
-      "color_col": 6, 
-      "qty_col": 7, 
-      "price_col": 8,
-      "cost_col": 9
-      }
 
-RIGHT = {
-      "picture_col": 11, 
-      "product_col": 15, 
-      "color_col": 16, 
-      "qty_col": 17, 
-      "price_col": 18,
-      "cost_col": 19
-      }
+def get_layout(include_cost=False):
+
+    def create_columns(picture, product, color, qty):
+
+        columns = {
+            "picture_col": picture,
+            "product_col": product,
+            "color_col": color,
+            "qty_col": qty,
+            "price_col": qty + 1
+        }
+
+        if include_cost:
+            columns["cost_col"] = qty + 2
+
+        return columns
+
+    left = create_columns(1, 5, 6, 7)
+    right = create_columns(11, 15, 16, 17)
+
+    return left, right
+
 
 NO_PHOTO_ROWS = 15
 
-def setup_sheet(sheet):
+
+def setup_sheet(sheet, include_cost=False):
 
     # Headers
     headers = {
@@ -27,29 +34,38 @@ def setup_sheet(sheet):
         "F1": "Colors",
         "G1": "Qty",
         "H1": "Price",
-        "I1": "Cost",
 
         "K1": "Product Picture",
         "O1": "Product Name",
         "P1": "Colors",
         "Q1": "Qty",
-        "R1": "Price",
-        "S1": "Cost"
+        "R1": "Price"
     }
+
+    # Add Cost headers only when selected
+    if include_cost:
+        headers["I1"] = "Cost"
+        headers["S1"] = "Cost"
 
     for cell, value in headers.items():
         sheet[cell] = value
 
     # Picture columns
-    for column in ["A", "B", "C", "D", "N","K", "L", "M"]:
+    for column in ["A", "B", "C", "D", "K", "L", "M", "N"]:
         sheet.column_dimensions[column].width = 12
 
-    # Information columns
+    # Product columns
     for column in ["E", "O"]:
         sheet.column_dimensions[column].width = 15
 
-    for column in ["F", "G", "H", "I", "R", "P", "Q", "S"]:
+    # Information columns
+    for column in ["F", "G", "H", "P", "Q", "R"]:
         sheet.column_dimensions[column].width = 10
+
+    if include_cost:
+        for column in ["I", "S"]:
+            sheet.column_dimensions[column].width = 10
+
 
 def add_inventory(sheet, curr_row, columns, sku, cost, price, inventory):
     if not inventory:  # No inventory found
@@ -62,7 +78,9 @@ def add_inventory(sheet, curr_row, columns, sku, cost, price, inventory):
         sheet.cell(row=row, column=columns["color_col"], value=color)
         sheet.cell(row=row, column=columns["qty_col"], value=quantity)
         sheet.cell(row=row, column=columns["price_col"], value=price)
-        sheet.cell(row=row, column=columns["cost_col"], value=cost)
+        # Cost is optional
+        if "cost_col" in columns:
+            sheet.cell(row=row, column=columns["cost_col"], value=cost)
 
     return len(inventory)
 
