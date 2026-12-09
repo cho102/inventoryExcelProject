@@ -26,6 +26,25 @@
         <input type="text" name="file_name" id="file_name" placeholder="Inventory Report">
         
         <br><br>
+	
+	<div class="form-group">
+    		<label>Additional Options:</label>
+
+    		<div>
+        		<label>
+            			<input type="checkbox" name="include_cost">
+            			Include Cost
+        		</label>
+    		</div>
+
+		<div>
+        		<label>
+            			<input type="checkbox" name="include_in_transit">
+            			Include In Transit QTY
+        		</label>
+    		</div>
+	</div>
+	<br><br>
         <!-- generate button -->
         <button type="submit" id="generateButton">Generate inventory</button>
         <p id="status"></p>
