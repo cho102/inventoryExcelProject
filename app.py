@@ -28,6 +28,10 @@ def generate():
     
     file_name = request.form.get("file_name", "").strip()
 
+    # Get optional Cost and In Transit Qty selection
+    include_cost = request.form.get("include_cost") == "on"
+    include_in_transit = request.form.get("include_in_transit") == "on"
+    
     for char in '<>:"/\\|?*':
         file_name = file_name.replace(char, "")
 
@@ -87,7 +91,8 @@ def generate():
 
     #run existing excel generator
     try: 
-        output_file, successful, no_inventory, errors = generate_inventory(product_skus, file_name)
+        output_file, successful, no_inventory, errors = generate_inventory(product_skus, file_name,
+            include_cost=include_cost, include_in_transit=include_in_transit)
         #give excel file to user
         # return send_file(output_file, as_attachment=True)
         return render_template(
