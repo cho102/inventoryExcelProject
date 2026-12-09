@@ -6,19 +6,17 @@ from website_inventory import get_inventory, start_browser
 from excel_formatting import (setup_sheet, add_inventory, 
                               add_error, add_no_inventory,
                               update_position, 
-                              LEFT, RIGHT)
+                              get_layout)
 from photo_processing import add_photo, get_photo_files, get_photo_sku
-# from text_processing import find_product_photo
-FIXED_ROWS_NO_PHOTOS = 20
+NO_PHOTO_ROWS = 20
 
-def generate_inventory(product_skus, file_name):
+def generate_inventory(product_skus, file_name, include_cost=False, include_in_transit=False):
 
 
     #access photos folder
     photo_folder = "photos"
     image_files = get_photo_files(photo_folder)
-    # with open("product_list.txt", 'r') as f:
-    #     product_list = f.read()
+
 
     #access product list
     # product_list_file = "product_list.txt"
@@ -33,7 +31,9 @@ def generate_inventory(product_skus, file_name):
 
     #select the active worksheet
     sheet = workbook.active
-    setup_sheet(sheet)
+    setup_sheet(sheet, include_cost)
+
+    LEFT, RIGHT = get_layout(include_cost)
 
     #START BROWSER
     playwright, browser, context, page = start_browser()
@@ -63,7 +63,7 @@ def generate_inventory(product_skus, file_name):
 
         #GET COST & INVENTORY
         try:
-            price, cost, inventory = get_inventory(page, sku)
+            price, cost, inventory = get_inventory(page, sku, include_cost=include_cost,include_in_transit=include_in_transit)
             print(f"SKU: {sku}")
             print(f"Cost: {cost}")
             print(f"Inventory: {inventory}")
@@ -71,7 +71,8 @@ def generate_inventory(product_skus, file_name):
         except Exception as e:
             #Can't find sku
             print(f"Error processing {sku}: {e}")
-            cost = ""
+            cost = None
+            price = None
             inventory = []
             error_message = str(e)
             errors += 1
@@ -101,11 +102,11 @@ def generate_inventory(product_skus, file_name):
             photo_rows = add_photo(sheet, curr_row, picture_col, photo_folder, photo_file)
         else:
             print(f"No photo found for SKU: {sku}")
-            photo_rows = FIXED_ROWS_NO_PHOTOS  # Use a fixed number of rows for products without photos
+            photo_rows = NO_PHOTO_ROWS  # Use a fixed number of rows for products without photos
         # photo_rows = add_photo(sheet, curr_row, picture_col, photo_folder, file)
 
 
-        rows_used = max(len(inventory) + 1, photo_rows)
+        rows_used = max(inventory_rows, photo_rows)
         
         curr_row, left_rows_used, left = update_position(curr_row, left_rows_used, rows_used, left)
 
